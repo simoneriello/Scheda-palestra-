@@ -124,7 +124,7 @@ svg.chart{width:100%;height:130px;display:block}
 <div id="toast" class="toast"></div>
 <script>
 'use strict';
-const APP_VER='1.0';
+const APP_VER='1.1';
 const FILE='scheda-palestra.json';
 const K_DB='sp_db_v1',K_CFG='sp_cfg_v1';
 const COLLS=['schede','sessioni','corse','note'];
@@ -135,7 +135,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
 const fmt=n=>n==null||n===''?'':String(Math.round(n*100)/100).replace('.',',');
-const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'');
 const exKey=(n,v)=>norm(n)+(v?'|'+norm(v):'');
 const fmtSec=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const fmtMin=s=>{const m=Math.floor(s/60),x=s%60;return x?m+"'"+String(x).padStart(2,'0')+'"':m+"'"};
@@ -391,17 +391,19 @@ function vCorsa(){const c=V.id?DB.corse[V.id]:null;const s=activeScheda();const 
 function vSchede(){const l=live('schede').sort((a,b)=>(a.arch-b.arch)||((b.attiva?1:0)-(a.attiva?1:0))||(b.creata||'').localeCompare(a.creata||''));const act=activeScheda();
  const cards=l.map(s=>{const isA=act&&act.id===s.id;const n=liveSess().filter(x=>x.schedaId===s.id).length;return`<div class="card"><div class="row"><div class="sp"><h3>${esc(s.nome)}</h3><div class="xs mut">${s.settimane} settimane - ${s.giorni.length} giorni - ${n} allenamenti${s.arch?' - archiviata':''}</div></div>${isA?'<span class="badge acc">Attiva</span>':''}</div>
  <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">${isA?'':`<button class="btn sm" data-a="sact" data-op="act" data-id="${s.id}">Attiva</button>`}<button class="btn sm" data-a="sact" data-op="edit" data-id="${s.id}">Modifica</button><button class="btn sm" data-a="sact" data-op="dup" data-id="${s.id}">Duplica</button><button class="btn sm" data-a="pdf" data-id="${s.id}">${IC.pdf} PDF</button>${s.arch?`<button class="btn sm" data-a="sact" data-op="unarch" data-id="${s.id}">Ripristina</button>`:`<button class="btn sm" data-a="sact" data-op="arch" data-id="${s.id}">Archivia</button>`}<button class="btn sm danger" data-a="sact" data-op="del" data-id="${s.id}">Elimina</button></div></div>`}).join('');
- return shell('Schede',`<button class="btn pri w" data-a="news">${IC.plus} Nuova scheda</button><div class="stack" style="margin-top:12px">${cards||'<div class="empty">Nessuna scheda.</div>'}</div>`,'schede');
+ return shell('Schede',`<div class="g2"><button class="btn pri" data-a="news">${IC.plus} Nuova scheda</button><label class="btn" style="position:relative">${IC.pdf} Importa da PDF<input type="file" accept="application/pdf,.pdf" id="pdfin" style="position:absolute;inset:0;opacity:0"></label></div><div class="stack" style="margin-top:12px">${cards||'<div class="empty">Nessuna scheda.</div>'}</div>`,'schede');
 }
 function vEdit(){const d=V.draft;
  const days=d.giorni.map((g,gi)=>`<div class="card" style="margin-top:10px"><div class="row"><input data-in="dn" data-g="${gi}" value="${esc(g.nome)}" style="font-weight:600"><button class="ib" data-a="edelday" data-g="${gi}" aria-label="Elimina giorno">${IC.x}</button></div>
  ${g.es.map((e,ei)=>`<div class="exed"><div class="row"><input data-in="ef" data-g="${gi}" data-e="${ei}" data-f="n" value="${esc(e.n)}" placeholder="Nome esercizio"><button class="ib" data-a="emove" data-g="${gi}" data-e="${ei}" data-d="-1" aria-label="Su">${IC.up}</button><button class="ib" data-a="emove" data-g="${gi}" data-e="${ei}" data-d="1" aria-label="Giù">${IC.down}</button><button class="ib" data-a="edelex" data-g="${gi}" data-e="${ei}" aria-label="Elimina">${IC.x}</button></div>
  <div class="g4" style="margin-top:6px"><label class="fld"><span>Serie</span><input inputmode="numeric" data-in="ef" data-g="${gi}" data-e="${ei}" data-f="s" value="${e.s}"></label><label class="fld"><span>Reps min</span><input inputmode="numeric" data-in="ef" data-g="${gi}" data-e="${ei}" data-f="r0" value="${e.r[0]||''}"></label><label class="fld"><span>Reps max</span><input inputmode="numeric" data-in="ef" data-g="${gi}" data-e="${ei}" data-f="r1" value="${e.r[1]||''}"></label><span></span>
  <label class="fld"><span>Rec. min</span><input inputmode="decimal" data-in="ef" data-g="${gi}" data-e="${ei}" data-f="rec0" value="${recIn(e.rec&&e.rec[0])}" placeholder="1:30"></label><label class="fld"><span>Rec. max</span><input inputmode="decimal" data-in="ef" data-g="${gi}" data-e="${ei}" data-f="rec1" value="${recIn(e.rec&&e.rec[1])}" placeholder="2:00"></label></div>
- <label class="fld" style="margin-top:6px"><span>Varianti a scelta (separate da virgola, vuoto se nessuna)</span><input data-in="ef" data-g="${gi}" data-e="${ei}" data-f="v" value="${esc((e.v||[]).join(', '))}" placeholder="Manubri, Bilanciere"></label>
+ ${histHint(e)}<label class="fld" style="margin-top:6px"><span>Varianti a scelta (separate da virgola, vuoto se nessuna)</span><input data-in="ef" data-g="${gi}" data-e="${ei}" data-f="v" value="${esc((e.v||[]).join(', '))}" placeholder="Manubri, Bilanciere"></label>
  <div class="row" style="margin-top:8px;flex-wrap:wrap"><label class="cb"><input type="checkbox" data-ch="t" data-g="${gi}" data-e="${ei}" ${e.t==='ass'?'checked':''}>Macchina assistita (contrappeso)</label><label class="cb"><input type="checkbox" data-ch="m" data-g="${gi}" data-e="${ei}" ${e.m?'checked':''}>Kg per manubrio</label></div></div>`).join('')}
  <button class="btn sm ghost" style="margin-top:8px" data-a="eaddex" data-g="${gi}">${IC.plus} Esercizio</button></div>`).join('');
- const body=`<div class="card stack"><label class="fld"><span>Nome scheda</span><input data-in="sf" data-f="nome" value="${esc(d.nome)}"></label>
+ const nEs=d.giorni.reduce((a,g)=>a+g.es.length,0);
+ const banner=V.imported?`<div class="hint up" style="margin:0 0 10px"><b>Importata da PDF:</b> ${d.giorni.length} giorni, ${nEs} esercizi. Controlla nomi, serie, recuperi e varianti, poi salva. Le etichette "storico" indicano gli esercizi che riprendono i tuoi carichi.</div>`:'';
+ const body=banner+`<div class="card stack"><label class="fld"><span>Nome scheda</span><input data-in="sf" data-f="nome" value="${esc(d.nome)}"></label>
  <div class="g2"><label class="fld"><span>Settimane</span><input inputmode="numeric" data-in="sf" data-f="settimane" value="${d.settimane}"></label><label class="fld"><span>RIR obiettivo</span><input data-in="sf" data-f="rir" value="${esc(d.rir)}" placeholder="1-2"></label></div>
  <label class="fld"><span>Corsa / cardio (vuoto se non prevista)</span><input data-in="sf" data-f="corsa" value="${esc(d.corsa)}"></label>
  <label class="fld"><span>Note e metodo</span><textarea data-in="sf" data-f="note" rows="3">${esc(d.note)}</textarea></label></div>
@@ -467,6 +469,68 @@ async function makePDF(sid){
  const b=$('#pdfshare');if(b)b.onclick=async()=>{try{await navigator.share({files:[file],title:s.nome})}catch(e){}};
 }
 
+/* ---------- Import scheda da PDF ---------- */
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function histHint(e){if(!e.n)return'';const idx=exIndex();const b=norm(e.n);let it=null;for(const[k,v]of idx){if(k===b||k.startsWith(b+'|')){if(!it||v.rows[0].x.data>it.rows[0].x.data)it=v}}return it?`<div class="xs" style="color:var(--ok);margin-top:4px">storico: ${esc(setsCompact(it.rows[0].en.serie.filter(z=>z.ok)))}</div>`:''}
+async function pdfLines(file){
+ await loadScript(PDFJS+'pdf.min.js');const L=window.pdfjsLib;
+ if(!L.GlobalWorkerOptions.workerSrc){const w=await (await fetch(PDFJS+'pdf.worker.min.js')).text();L.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:'text/javascript'}))}
+ const pdf=await L.getDocument({data:await file.arrayBuffer()}).promise;const out=[];
+ for(let p=1;p<=pdf.numPages;p++){const tc=await (await pdf.getPage(p)).getTextContent();
+  const it=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[3])||10})).sort((a,b)=>b.y-a.y||a.x-b.x);
+  const ls=[];for(const i of it){const l=ls.find(l=>Math.abs(l.y-i.y)<3);if(l)l.it.push(i);else ls.push({y:i.y,it:[i]})}
+  ls.sort((a,b)=>b.y-a.y);for(const l of ls){l.it.sort((a,b)=>a.x-b.x);let t='',pe=null;for(const i of l.it){if(pe!=null){const gap=i.x-pe.end;if(gap>pe.h*0.18&&!/\s$/.test(t)&&!/^\s/.test(i.s))t+=gap>pe.h*2.5?'   ':' '}t+=i.s;pe={end:i.x+i.w,h:i.h}}out.push(t.replace(/[ \t]{3,}/g,' \u2003 ').replace(/[ \t]+/g,' ').trim())}}
+ return out;
+}
+const RX_SCH=/(\d+)\s*[×xX*]\s*(\d+)(?:\s*[-–—]\s*(\d+))?/;
+function recFrom(t){t=t.replace(/[’‘`´]/g,"'").replace(/[”“″]|''/g,'"');const m=[...t.matchAll(/(\d+)\s*'\s*(?:(\d+)\s*")?|(\d+)\s*"/g)].map(m=>m[3]?+m[3]:(+m[1])*60+(m[2]?+m[2]:0));if(!m.length){const n=t.match(/(\d+)/);if(n){const v=+n[1];return v<=10?[v*60,v*60]:[v,v]}return[90,90]}return[m[0],m[1]??m[0]]}
+function lev(a,b){const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+function splitVariants(n){
+ const sl=n.match(/(\S+)\/(\S+)/);
+ if(sl){let base=n.slice(0,sl.index).trim().replace(/\s+(con|al|ai|alla|alle|col|coi)(\s+\d+)?$/i,'').trim();return{n:base||n,v:[cap(sl[1]),cap(sl[2])]}}
+ const o=n.split(/\s+o\s+/i);if(o.length===2){const r=o[1].trim().split(/\s+/);const l=o[0].trim().split(/\s+/);if(l.length>r.length){const alt=l.splice(l.length-r.length);return{n:l.join(' '),v:[cap(alt.join(' ')),cap(r.join(' '))]}}}
+ return{n,v:null};
+}
+function parsePDFLines(lines){
+ const t={nome:'',settimane:6,rir:'',corsa:'',note:'',giorni:[]};let g=null,last=null,inProg=false,prog=[],progDone=false;
+ const head=[];
+ for(const raw of lines){const l=raw.replace(/[…]+$/,'').replace(/\.{3}$/,'').trim();if(!l)continue;
+  const gm=l.match(/^(giorno|day|allenamento|seduta)\s*([A-Z0-9]+)\b/i);
+  if(gm&&!RX_SCH.test(l)){g={nome:cap(gm[1].toLowerCase())+' '+gm[2],es:[]};t.giorni.push(g);last=null;if(prog.length)progDone=true;inProg=false;continue}
+  if(!t.giorni.length){head.push(l);continue}
+  if(/^progressione/i.test(l)){inProg=true;last=null;continue}
+  if(inProg){if(!progDone)prog.push(l);continue}
+  const sm=l.match(RX_SCH);
+  if(sm&&g){let name=l.slice(0,sm.index).replace(/^\d+\s*[.)]\s*/,'').trim();const rest=l.slice(sm.index+sm[0].length);
+   const a=+sm[2],b=sm[3]?+sm[3]:+sm[2];
+   last={n:name,s:+sm[1],r:[Math.min(a,b),Math.max(a,b)],rec:/rec|'|’|"/i.test(rest)?recFrom(rest.replace(/^.*?rec\.?/i,'')):[90,90]};g.es.push(last);inProg=false;continue}
+  if(last&&/^[a-zà-ù(]/.test(l)&&l.length<45){last.n=(/-$/.test(last.n)?last.n+l:last.n+' '+l).trim();continue}
+  last=null;
+ }
+ for(const l of head){if(!t.nome&&l.length>4&&!/^noi siamo/i.test(l))t.nome=l.replace(/[.…\s]+$/,'');const w=l.match(/(\d+)\s*settiman/i);if(w)t.settimane=+w[1];if(/corsa|cardio|corr/i.test(l)&&!t.corsa)t.corsa=l}
+ const all=lines.join(' ');const rm=all.match(/RIR\s*(\d+\s*-\s*\d+|\d+)/i);if(rm)t.rir=rm[1].replace(/\s/g,'');
+ t.note=prog.filter(x=>!/^(esempio|•|-)/i.test(x)&&!/settimana\s*\d/i.test(x)&&!/^aumenta|^riparti/i.test(x)).join(' ').replace(/\s+/g,' ').slice(0,900);
+ const known=[];for(const s of live('schede'))for(const gg of s.giorni)for(const e of gg.es)known.push(e);
+ for(const gg of t.giorni)gg.es=gg.es.map(e=>{
+  e.n=cap(e.n.replace(/\s+/g,' ').trim());const sv=splitVariants(e.n);e.n=cap(sv.n);if(sv.v)e.v=sv.v;
+  const b=norm(e.n);const k=known.find(x=>norm(x.n)===b)||(b.length>=5&&known.find(x=>norm(x.n).startsWith(b)||b.startsWith(norm(x.n))))||(b.length>=8&&known.find(x=>lev(norm(x.n),b)<=2));
+  if(k){e.n=k.n;if(k.t)e.t=k.t;if(k.m)e.m=k.m;if(e.v&&k.v)e.v=e.v.map(v=>k.v.find(q=>norm(q)===norm(v))||v)}
+  if(!e.m&&/manubri/i.test(e.n))e.m=1;
+  if(!e.t&&/trazion|assistit/i.test(e.n))e.t='ass';
+  return e});
+ t.giorni=t.giorni.filter(gg=>gg.es.length);
+ if(!t.nome)t.nome='Scheda importata';
+ return t;
+}
+async function importPDF(file){
+ closeSheet();
+ try{toast('Leggo il PDF...');const lines=await pdfLines(file);const t=parsePDFLines(lines);
+  if(!t.giorni.length){toast('Non ho trovato esercizi: compila la scheda a mano');go({name:'edit',isNew:true,draft:instantiate({nome:t.nome,settimane:t.settimane,rir:t.rir,corsa:t.corsa,note:t.note,giorni:[{nome:'Giorno 1',es:[]}]})});return}
+  go({name:'edit',isNew:true,imported:true,draft:instantiate(t)});
+ }catch(e){toast(e.message&&/connessione/.test(e.message)?e.message:'PDF non leggibile: '+(e.message||''))}
+}
+
 /* ---------- Azioni ---------- */
 const ACT={
  tab:d=>go({name:d.v}),
@@ -514,7 +578,7 @@ const ACT={
   else if(d.op==='arch'){s.arch=true;s.attiva=false;put('schede',s);render()}
   else if(d.op==='unarch'){s.arch=false;put('schede',s);render()}
   else if(d.op==='del'){if(confirm('Eliminare la scheda "'+s.nome+'"? Lo storico dei carichi resta disponibile.')){del('schede',s.id);render()}}},
- news:()=>openSheet(`<h3>Nuova scheda</h3><p class="sm mut">Parti da un modello o da zero. Gli esercizi con lo stesso nome riprendono i carichi dallo storico.</p>${TEMPLATES.map((t,i)=>`<button class="opt" data-a="fromtpl" data-i="${i}"><span class="sp"><span class="b">${esc(t.nome)}</span><br><span class="sm mut">${t.settimane} settimane - ${t.giorni.length} giorni</span></span></button>`).join('')}<button class="opt" data-a="blank"><span class="sp"><span class="b">Scheda vuota</span><br><span class="sm mut">La compili tu</span></span></button>`),
+ news:()=>openSheet(`<h3>Nuova scheda</h3><p class="sm mut">Parti da un modello o da zero. Gli esercizi con lo stesso nome riprendono i carichi dallo storico.</p>${TEMPLATES.map((t,i)=>`<button class="opt" data-a="fromtpl" data-i="${i}"><span class="sp"><span class="b">${esc(t.nome)}</span><br><span class="sm mut">${t.settimane} settimane - ${t.giorni.length} giorni</span></span></button>`).join('')}<label class="opt" style="position:relative"><span class="sp"><span class="b">Importa da PDF</span><br><span class="sm mut">Leggo il PDF del trainer e ti preparo la scheda da controllare</span></span><input type="file" accept="application/pdf,.pdf" id="pdfin" style="position:absolute;inset:0;opacity:0"></label><button class="opt" data-a="blank"><span class="sp"><span class="b">Scheda vuota</span><br><span class="sm mut">La compili tu</span></span></button>`),
  fromtpl:d=>{closeSheet();go({name:'edit',isNew:true,draft:instantiate(TEMPLATES[+d.i])})},
  blank:()=>{closeSheet();go({name:'edit',isNew:true,draft:instantiate({nome:'Nuova scheda',settimane:6,rir:'1-2',giorni:[{nome:'Giorno 1',es:[]}]})})},
  ecancel:()=>go({name:'schede'}),
@@ -527,7 +591,9 @@ const ACT={
   for(const g of d.giorni){g.es=g.es.filter(e=>(e.n||'').trim());g.es.forEach(e=>{e.n=e.n.trim();e.s=Math.max(1,parseInt(e.s)||3);if(e.r[1]<e.r[0])e.r=[e.r[1],e.r[0]];if(!e.v||!e.v.length)delete e.v})}
   if(!d.giorni.length){toast('Aggiungi almeno un giorno');return}
   const first=!live('schede').some(s=>s.id!==d.id&&!s.arch);if(first)d.attiva=true;
-  put('schede',d);toast('Scheda salvata');go({name:'schede'})},
+  const otherAct=live('schede').some(s=>s.id!==d.id&&s.attiva&&!s.arch);
+  if(V.isNew&&!d.attiva&&otherAct&&confirm('Attivare subito "'+d.nome+'"? La scheda attuale resta in archivio con tutto lo storico.')){for(const o of live('schede'))if(o.attiva){o.attiva=false;put('schede',o)}d.attiva=true;d.arch=false}
+  put('schede',d);toast('Scheda salvata');go({name:d.attiva&&V.isNew?'home':'schede'})},
  conn:()=>connect($('#tok').value),
  syncnow:async()=>{CFG.syncErr=null;await sync();render();toast(CFG.syncErr?CFG.syncErr:'Sincronizzato')},
  disc:()=>{if(!confirm('Scollegare? I dati restano su questo dispositivo e nel Gist.'))return;CFG.token=null;CFG.gistId=null;CFG.lastSync=null;saveCfg();render()},
@@ -549,6 +615,7 @@ const INP={
 document.addEventListener('click',e=>{unlockAudio();const t=e.target.closest('[data-a]');if(!t)return;const f=ACT[t.dataset.a];if(f){e.preventDefault();f(t.dataset,t,e)}});
 document.addEventListener('input',e=>{const t=e.target.closest('[data-in]');if(!t)return;const f=INP[t.dataset.in];if(f){f(t.dataset,t.value,t);if(t.classList.contains('pre'))t.classList.remove('pre')}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ch){const ex=V.draft.giorni[+t.dataset.g].es[+t.dataset.e];if(t.dataset.ch==='t'){if(t.checked)ex.t='ass';else delete ex.t}else{if(t.checked)ex.m=1;else delete ex.m}}
+ if(t.id==='pdfin'&&t.files[0]){const f=t.files[0];t.value='';importPDF(f)}
  if(t.id==='bkfile'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!d.schede)throw 0;DB=merge(DB,normDB(d));saveDB();render();toast('Backup ripristinato')}catch(err){toast('File non valido')}};r.readAsText(t.files[0])}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&(e.target.dataset.in==='kg'||e.target.dataset.in==='reps')){e.preventDefault();const ins=[...document.querySelectorAll('.sr input')];const i=ins.indexOf(e.target);if(ins[i+1])ins[i+1].focus();else e.target.blur()}});
 document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('.sr input'))setTimeout(()=>{try{e.target.select()}catch(_){}},30)});
