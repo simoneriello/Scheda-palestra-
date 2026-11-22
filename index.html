@@ -127,7 +127,7 @@ svg.chart{width:100%;height:130px;display:block}
 <div id="toast" class="toast"></div>
 <script>
 'use strict';
-const APP_VER='2.1';
+const APP_VER='2.2';
 const FILE='scheda-palestra.json';
 const K_DB='sp_db_v1',K_CFG='sp_cfg_v1';
 const COLLS=['schede','sessioni','corse','note'];
@@ -372,7 +372,7 @@ let AC=null;
 function unlockAudio(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)()}if(AC.state==='suspended')AC.resume()}catch(e){}}
 function beep(){try{unlockAudio();const t0=AC.currentTime;[0,.35,.7].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=i===2?1320:880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.5,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.25);o.start(t0+d);o.stop(t0+d+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,120,300])}catch(e){}}
 function startTimer(sec,rec){unlockAudio();T.end=now()+sec*1000;T.dur=sec;T.done=false;T.rec=rec;clearInterval(T.iv);T.iv=setInterval(updTimer,250);paintTimer()}
-function restStart(sec,rec){startTimer(sec,rec);if(CFG.iosTimer&&sec>0){const u='shortcuts://run-shortcut?name='+encodeURIComponent(CFG.scName||'Recupero')+'&input=text&text='+Math.round(sec);setTimeout(()=>{location.href=u},150)}}
+function restStart(sec,rec){startTimer(sec,rec);if(CFG.iosTimer&&sec>0){try{navigator.clipboard&&navigator.clipboard.writeText(String(Math.round(sec))).catch(()=>{})}catch(_){}const u='shortcuts://run-shortcut?name='+encodeURIComponent(CFG.scName||'Recupero')+'&input=text&text='+Math.round(sec);setTimeout(()=>{location.href=u},150)}}
 function stopTimer(){T.end=0;clearInterval(T.iv);paintTimer()}
 function updTimer(){const el=$('#timer');if(!T.end){return}const left=(T.end-now())/1000;if(left<=0&&!T.done){T.done=true;beep()}if(left<-90){stopTimer();return}if(!el||!el.querySelector('.bar'))return;el.querySelector('.t').textContent=left>0?fmtSec(left):'+'+fmtSec(-left);el.classList.toggle('done',left<=0);el.querySelector('.bar').style.width=(left>0?100*(1-left/T.dur):100)+'%';el.querySelector('.lbl').textContent=left>0?'Recupero in corso':'Recupero finito: vai!'}
 function paintTimer(){const el=$('#timer');if(!el)return;if(V.name!=='work'){el.hidden=true;return}el.hidden=false;
@@ -579,7 +579,8 @@ function vSet(){const on=CFG.token&&CFG.gistId;const s=syncInfo();const act=acti
  <input id="tok" type="password" autocomplete="off" placeholder="ghp_..."><button class="btn pri w" data-a="conn">Collega</button>`}
  </div>
  <h2>Timer di recupero</h2><div class="card stack"><div class="row"><div class="sp"><div class="b">Usa il timer di iPhone</div><div class="xs mut">Suona anche a telefono bloccato. Richiede un comando rapido, da creare una volta su questo telefono.</div></div><button class="btn sm ${CFG.iosTimer?'okb':''}" data-a="iostog">${CFG.iosTimer?'Attivo':'Spento'}</button></div>
- <ol class="steps"><li>Apri l'app <b>Comandi</b> e tocca <b>+</b> per un nuovo comando</li><li>Cerca e aggiungi l'azione <b>Avvia timer</b></li><li>Tocca il numero della durata, scegli <b>Input comando rapido</b> e imposta l'unità su <b>secondi</b></li><li>Chiama il comando <b>Recupero</b> (stesso nome scritto qui sotto) e salva</li><li>Torna qui, tocca <b>Prova</b> e consenti l'apertura di Comandi: deve partire un timer di 10 secondi</li></ol>
+ <p class="sm" style="margin:0">La durata non la imposti tu: a ogni serie l'app manda al comando il recupero previsto dalla scheda per quell'esercizio (es. 150 secondi per 2'30"). Il comando si crea una volta sola:</p>
+ <ol class="steps"><li>Apri l'app <b>Comandi</b> e tocca <b>+</b></li><li>Aggiungi l'azione <b>Avvia timer</b></li><li>Tocca il campo del numero e scegli la variabile <b>Input comando rapido</b> (non scrivere nessun numero). Unità: <b>secondi</b></li><li>In alto compare un riquadro "Ricevi... input": alla voce <b>Se non c'è input</b> scegli <b>Ottieni appunti</b></li><li>Chiama il comando <b>Recupero</b> e salva</li><li>Torna qui e tocca <b>Prova</b>: deve partire un timer di <b>10 secondi</b>. Se ti chiede un numero o parte con un'altra durata, scrivilo a Claude</li></ol>
  <div class="row"><input id="scname" value="${esc(CFG.scName||'Recupero')}" aria-label="Nome comando rapido"><button class="btn sm" data-a="iostest">Prova</button></div>
  <p class="xs mut" style="margin:0">A ogni serie spuntata l'app apre per un attimo Comandi e avvia il timer: per tornare all'app tocca ◀ in alto a sinistra.</p></div>
  <h2>Esporta</h2><div class="card stack"><p class="sm mut" style="margin:0">PDF con la scheda e i carichi settimana per settimana, più le corse.</p><button class="btn w" data-a="pdf" data-id="${act?act.id:''}">${IC.pdf} PDF scheda attiva</button></div>
@@ -732,7 +733,7 @@ const ACT={
  tstop:()=>stopTimer(),
  tstart:()=>{const x=curSess();const e=sessExercises(x)[V.i];const r=e&&e.rec&&e.rec[0]?e.rec:[90,90];restStart(r[0],r)},
  iostog:()=>{CFG.iosTimer=!CFG.iosTimer;saveCfg();render();toast(CFG.iosTimer?'Timer di iPhone attivo':'Timer di iPhone disattivato')},
- iostest:()=>{const n=($('#scname')&&$('#scname').value.trim())||'Recupero';CFG.scName=n;saveCfg();location.href='shortcuts://run-shortcut?name='+encodeURIComponent(n)+'&input=text&text=10'},
+ iostest:()=>{const n=($('#scname')&&$('#scname').value.trim())||'Recupero';CFG.scName=n;saveCfg();try{navigator.clipboard&&navigator.clipboard.writeText('10').catch(()=>{})}catch(_){}location.href='shortcuts://run-shortcut?name='+encodeURIComponent(n)+'&input=text&text=10'},
  ririnfo:()=>{const s=DB.schede[curSess().schedaId];openSheet(rirInfoHTML(s)+`<button class="btn pri w" style="margin-top:12px" data-a="closesheet">Ho capito</button>`)},
  finish:()=>{const x=curSess();const list=sessExercises(x);const miss=list.filter(q=>need(q)&&okCount(x.es[q.id])<need(q)).length;if(miss&&!confirm(miss+' esercizi non completati. Terminare comunque?'))return;x.fine=x.fine||now();saveSess(x);const min=Math.round((x.fine-x.start)/60000);toast('Allenamento salvato'+(min>0&&min<300?' - '+min+' min':''));go(V.from||{name:'home'})},
  wmenu:()=>{const x=curSess();openSheet(`<h3>Allenamento</h3><div class="stack" style="margin-top:10px"><label class="fld"><span>Data</span><input type="date" id="w_d" value="${x.data}"></label><label class="fld"><span>Settimana</span><input inputmode="numeric" id="w_s" value="${x.sett}"></label><button class="btn w" data-a="wmsave">Salva</button>${x.fine?`<button class="btn w" data-a="wreopen">Riapri (segna come non terminato)</button>`:`<button class="btn pri w" data-a="finish">Termina allenamento</button>`}<button class="btn ghost w danger" data-a="wdel">Elimina allenamento</button></div>`)},
