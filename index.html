@@ -124,7 +124,7 @@ svg.chart{width:100%;height:130px;display:block}
 <div id="toast" class="toast"></div>
 <script>
 'use strict';
-const APP_VER='1.1';
+const APP_VER='1.2';
 const FILE='scheda-palestra.json';
 const K_DB='sp_db_v1',K_CFG='sp_cfg_v1';
 const COLLS=['schede','sessioni','corse','note'];
@@ -262,9 +262,11 @@ function unlockAudio(){try{if(!AC){AC=new (window.AudioContext||window.webkitAud
 function beep(){try{unlockAudio();const t0=AC.currentTime;[0,.35,.7].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=i===2?1320:880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.5,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.25);o.start(t0+d);o.stop(t0+d+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,120,300])}catch(e){}}
 function startTimer(sec,rec){unlockAudio();T.end=now()+sec*1000;T.dur=sec;T.done=false;T.rec=rec;clearInterval(T.iv);T.iv=setInterval(updTimer,250);paintTimer()}
 function stopTimer(){T.end=0;clearInterval(T.iv);paintTimer()}
-function updTimer(){if(!T.end)return;const left=(T.end-now())/1000;if(left<=0&&!T.done){T.done=true;beep()}if(left<-90){stopTimer();return}const el=$('#timer');if(!el)return;el.querySelector('.t').textContent=left>0?fmtSec(left):'+'+fmtSec(-left);el.classList.toggle('done',left<=0);el.querySelector('.bar').style.width=(left>0?100*(1-left/T.dur):100)+'%';el.querySelector('.lbl').textContent=left>0?'Recupero':'Recupero finito'}
-function paintTimer(){const el=$('#timer');if(!el)return;if(!T.end||V.name!=='work'){el.hidden=true;return}el.hidden=false;updTimer()}
-function timerHTML(){return`<div id="timer" class="timer" hidden><div class="bar"></div><div><div class="t">0:00</div><div class="xs mut"><span class="lbl">Recupero</span><span class="rr"></span></div></div><div class="sp"></div><button class="btn sm" data-a="tadd" data-d="-15">-15"</button><button class="btn sm" data-a="tadd" data-d="15">+15"</button><button class="btn sm" data-a="tstop" aria-label="Chiudi timer">${IC.x}</button></div>`}
+function updTimer(){const el=$('#timer');if(!T.end){return}const left=(T.end-now())/1000;if(left<=0&&!T.done){T.done=true;beep()}if(left<-90){stopTimer();return}if(!el||!el.querySelector('.bar'))return;el.querySelector('.t').textContent=left>0?fmtSec(left):'+'+fmtSec(-left);el.classList.toggle('done',left<=0);el.querySelector('.bar').style.width=(left>0?100*(1-left/T.dur):100)+'%';el.querySelector('.lbl').textContent=left>0?'Recupero in corso':'Recupero finito: vai!'}
+function paintTimer(){const el=$('#timer');if(!el)return;if(V.name!=='work'){el.hidden=true;return}el.hidden=false;
+ if(!T.end){let r=null;try{const x=curSess();const e=sessExercises(x)[V.i];r=e&&e.rec}catch(_){}el.classList.remove('done');el.innerHTML=`<svg class="ic" viewBox="0 0 24 24" style="color:var(--acc)"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><div class="sp"><div class="b">Timer recupero</div><div class="xs mut">${r&&r[0]?'Previsto '+fmtRec(r)+' - parte da solo quando spunti una serie':'Parte da solo quando spunti una serie'}</div></div><button class="btn sm pri" data-a="tstart">Avvia</button>`;return}
+ el.innerHTML=`<div class="bar"></div><div><div class="t">0:00</div><div class="xs mut lbl">Recupero</div></div><div class="sp"></div><button class="btn sm" data-a="tadd" data-d="-15">-15"</button><button class="btn sm" data-a="tadd" data-d="15">+15"</button><button class="btn sm" data-a="tstop" aria-label="Ferma timer">${IC.x}</button>`;updTimer()}
+function timerHTML(){return`<div id="timer" class="timer" hidden></div>`}
 
 /* ---------- Wake lock ---------- */
 let WL=null;
@@ -314,6 +316,12 @@ function sessExercises(x){const s=DB.schede[x.schedaId];const g=s&&!s.del&&s.gio
 function leaveWork(){wakeOff();stopTimer();const x=curSess();if(!x||x.del)return;const any=Object.values(x.es).some(en=>okCount(en)||en.nota);if(!any&&!x.fine){delete DB.sessioni[x.id];localStorage.setItem(K_DB,JSON.stringify(DB))}}
 function saveSess(x){put('sessioni',x)}
 function rirCls(r,s){if(r==null)return'';const t=(s&&s.rir||'1-2').split('-').map(Number);return r>=t[0]&&r<=(t[1]??t[0])?'t':'w'}
+function rirInfoHTML(s){const t=esc(s&&s.rir||'1-2');return`<h3>Cos'è il RIR</h3>
+<p class="sm" style="margin:8px 0">RIR significa <b>Reps In Reserve</b>, ripetizioni in riserva. A fine serie ti chiedi: <i>quante ripetizioni pulite avrei fatto ancora prima di non farcela più?</i> Quel numero è il RIR.</p>
+<p class="sm" style="margin:8px 0"><b>Esempio:</b> fai 8 ripetizioni a 70 kg e senti che ne avresti fatte ancora 2 con buona tecnica: RIR 2. Se all'ottava eri al limite e la nona non sarebbe salita: RIR 0, cedimento.</p>
+<p class="sm" style="margin:8px 0"><b>La tua scheda chiede RIR ${t}:</b> ogni serie deve essere impegnativa ma senza arrivare a cedimento.</p>
+<ul class="sm mut" style="padding-left:18px;margin:6px 0"><li>RIR 0: troppo pesante, rischi di rovinare le serie successive</li><li>RIR ${t}: carico giusto</li><li>RIR 3 o più: troppo leggero, puoi caricare di più</li></ul>
+<p class="sm mut" style="margin:8px 0">Segnarlo è facoltativo: tocca il riquadro RIR accanto alla serie e scegli il valore. Ti serve per capire se il carico è giusto, insieme alla regola del range (quando chiudi il massimo delle ripetizioni in tutte le serie, aumenti).</p>`}
 const RIR=[[0,'Cedimento','Non riuscivi a fare nemmeno una ripetizione in più.'],[1,'1 in riserva','Ne avevi ancora 1. Dentro l\'obiettivo.'],[2,'2 in riserva','Ne avevi ancora 2. Dentro l\'obiettivo.'],[3,'3 in riserva','Ne avevi ancora 3: carico un po\' leggero.'],[4,'4 o più','Troppo leggero: la prossima volta aumenta.']];
 function vWork(){
  const x=curSess();if(!x||x.del){V={name:'home'};return vHome()}
@@ -335,7 +343,8 @@ function vWork(){
  ${varSeg}
  <div class="sm" style="margin-top:10px">${last?`<span class="mut">Ultima volta (sett. ${last.sett}, ${dIt(last.data)}):</span> ${esc(setsTxt(last.serie))}`:'<span class="mut">Nessun dato precedente</span>'}</div>
  ${hint}
- <div class="sets"><div class="sh"><span></span><span style="text-align:center">${ass?'Contrapp.':'Kg'}</span><span style="text-align:center">Reps</span><span style="text-align:center">RIR</span><span></span></div>${rows}</div>
+ <div class="sets"><div class="sh"><span></span><span style="text-align:center">${ass?'Contrapp.':'Kg'}</span><span style="text-align:center">Reps</span><button data-a="ririnfo" style="text-align:center;font-size:12px;color:var(--acc);font-weight:600">RIR ⓘ</button><span></span></div>${rows}</div>
+ <div class="xs mut" style="margin-top:6px">RIR = ripetizioni in riserva: quante ne avresti fatte ancora prima di non riuscire più. Obiettivo ${esc(s&&s.rir||'1-2')}: chiudi la serie sapendo che ne avevi ancora ${esc(s&&s.rir?s.rir.replace('-',' o '):'1 o 2')}. <button data-a="ririnfo" style="color:var(--acc);font-size:12px;font-weight:600">Come si usa</button></div>
  <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-a="addset">${IC.plus} Serie</button>${en.serie.length>1&&!en.serie[en.serie.length-1].ok?`<button class="btn sm ghost" data-a="rmset">${IC.minus} Serie</button>`:''}</div>
  <label class="fld" style="margin-top:10px"><span>Note esercizio (restano sempre, es. regolazioni macchina)</span><textarea data-in="notaes" rows="1">${esc(noteEs)}</textarea></label>
  <label class="fld" style="margin-top:8px"><span>Nota di oggi</span><textarea data-in="notaoggi" rows="1">${esc(en.nota)}</textarea></label>
@@ -562,6 +571,8 @@ const ACT={
  apply:d=>{const{x,e,en}=curEx();const last=lastPerf(en.k,x.id);const dd=num(d.d);en.serie.forEach((z,j)=>{if(z.ok)return;const base=z.kg!=null?z.kg:(last&&last.serie[j]?last.serie[j].kg:null);if(base!=null)z.kg=Math.max(0,Math.round((base+dd)*100)/100);z.reps=e.r[0]});en.applied=true;saveSess(x);render();toast('Carichi aggiornati')},
  tadd:d=>{if(!T.end)return;if(T.done){T.end=now();T.done=false}T.end+=(+d.d)*1000;T.dur=Math.max(T.dur,(T.end-now())/1000);updTimer()},
  tstop:()=>stopTimer(),
+ tstart:()=>{const x=curSess();const e=sessExercises(x)[V.i];const r=e&&e.rec&&e.rec[0]?e.rec:[90,90];startTimer(r[0],r)},
+ ririnfo:()=>{const s=DB.schede[curSess().schedaId];openSheet(rirInfoHTML(s)+`<button class="btn pri w" style="margin-top:12px" data-a="closesheet">Ho capito</button>`)},
  finish:()=>{const x=curSess();const list=sessExercises(x);const miss=list.filter(q=>okCount(x.es[q.id])<q.s).length;if(miss&&!confirm(miss+' esercizi non completati. Terminare comunque?'))return;x.fine=x.fine||now();saveSess(x);const min=Math.round((x.fine-x.start)/60000);toast('Allenamento salvato'+(min>0&&min<300?' - '+min+' min':''));go(V.from||{name:'home'})},
  wmenu:()=>{const x=curSess();openSheet(`<h3>Allenamento</h3><div class="stack" style="margin-top:10px"><label class="fld"><span>Data</span><input type="date" id="w_d" value="${x.data}"></label><label class="fld"><span>Settimana</span><input inputmode="numeric" id="w_s" value="${x.sett}"></label><button class="btn w" data-a="wmsave">Salva</button>${x.fine?`<button class="btn w" data-a="wreopen">Riapri (segna come non terminato)</button>`:`<button class="btn pri w" data-a="finish">Termina allenamento</button>`}<button class="btn ghost w danger" data-a="wdel">Elimina allenamento</button></div>`)},
  wmsave:()=>{const x=curSess();x.data=$('#w_d').value||x.data;const w=parseInt($('#w_s').value);if(w>0)x.sett=w;saveSess(x);closeSheet();render()},
