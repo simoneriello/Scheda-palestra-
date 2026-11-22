@@ -127,7 +127,7 @@ svg.chart{width:100%;height:130px;display:block}
 <div id="toast" class="toast"></div>
 <script>
 'use strict';
-const APP_VER='2.2';
+const APP_VER='2.3';
 const FILE='scheda-palestra.json';
 const K_DB='sp_db_v1',K_CFG='sp_cfg_v1';
 const COLLS=['schede','sessioni','corse','note'];
@@ -582,7 +582,10 @@ function vSet(){const on=CFG.token&&CFG.gistId;const s=syncInfo();const act=acti
  <p class="sm" style="margin:0">La durata non la imposti tu: a ogni serie l'app manda al comando il recupero previsto dalla scheda per quell'esercizio (es. 150 secondi per 2'30"). Il comando si crea una volta sola:</p>
  <ol class="steps"><li>Apri l'app <b>Comandi</b> e tocca <b>+</b></li><li>Aggiungi l'azione <b>Avvia timer</b></li><li>Tocca il campo del numero e scegli la variabile <b>Input comando rapido</b> (non scrivere nessun numero). Unità: <b>secondi</b></li><li>In alto compare un riquadro "Ricevi... input": alla voce <b>Se non c'è input</b> scegli <b>Ottieni appunti</b></li><li>Chiama il comando <b>Recupero</b> e salva</li><li>Torna qui e tocca <b>Prova</b>: deve partire un timer di <b>10 secondi</b>. Se ti chiede un numero o parte con un'altra durata, scrivilo a Claude</li></ol>
  <div class="row"><input id="scname" value="${esc(CFG.scName||'Recupero')}" aria-label="Nome comando rapido"><button class="btn sm" data-a="iostest">Prova</button></div>
- <p class="xs mut" style="margin:0">A ogni serie spuntata l'app apre per un attimo Comandi e avvia il timer: per tornare all'app tocca ◀ in alto a sinistra.</p></div>
+ <p class="sm" style="margin:8px 0 0"><b>Per fermarlo dall'app</b> crea un secondo comando:</p>
+ <ol class="steps"><li>In <b>Comandi</b> tocca <b>+</b> e aggiungi l'azione <b>Annulla timer</b></li><li>Chiamalo <b>Stop recupero</b> e salva</li><li>Fai partire il timer con Prova e poi tocca <b>Prova stop</b>: il timer di iPhone deve sparire</li></ol>
+ <div class="row"><input id="scstop" value="${esc(CFG.scStop||'Stop recupero')}" aria-label="Nome comando stop"><button class="btn sm" data-a="iosstoptest">Prova stop</button></div>
+ <p class="xs mut" style="margin:0">Quando premi ✕ sul timer dell'app parte anche lo stop su iPhone. I tasti -15" e +15" cambiano solo il timer dell'app. Ogni volta Comandi si apre per un attimo: per tornare all'app tocca ◀ in alto a sinistra.</p></div>
  <h2>Esporta</h2><div class="card stack"><p class="sm mut" style="margin:0">PDF con la scheda e i carichi settimana per settimana, più le corse.</p><button class="btn w" data-a="pdf" data-id="${act?act.id:''}">${IC.pdf} PDF scheda attiva</button></div>
  <h2>Backup</h2><div class="card stack"><p class="sm mut" style="margin:0">Copia di sicurezza di tutti i dati in un file.</p><div class="g2"><button class="btn" data-a="bkdown">Scarica backup</button><label class="btn" style="position:relative">Ripristina<input type="file" accept=".json,application/json" id="bkfile" style="position:absolute;inset:0;opacity:0"></label></div></div>
  <p class="xs dim" style="text-align:center;margin-top:20px">Scheda palestra v${APP_VER}</p>`;
@@ -729,10 +732,11 @@ const ACT={
  setprof:d=>{closeSheet();P=d.p;CFG.cur=d.p;saveCfg();seedFor(P);go({name:V.name==='work'?'home':V.name==='exd'||V.name==='edit'||V.name==='corsa'?'home':V.name})},
  setdev:d=>{CFG.dev=d.p;CFG.cur=d.p;saveCfg();closeSheet();toast('Il telefono si aprirà su '+profName(d.p))},
  who:d=>{CFG.dev=d.p;CFG.cur=d.p;CFG.seeded=1;CFG.pristine=true;P=d.p;saveCfg();seedFor(P);importHistory();go({name:'home'})},
- tadd:d=>{if(!T.end)return;if(T.done){T.end=now();T.done=false}T.end+=(+d.d)*1000;T.dur=Math.max(T.dur,(T.end-now())/1000);updTimer()},
- tstop:()=>stopTimer(),
+ tadd:d=>{if(!T.end)return;if(CFG.iosTimer)toast('Cambiato solo nell\'app: il timer di iPhone resta com\'era');if(T.done){T.end=now();T.done=false}T.end+=(+d.d)*1000;T.dur=Math.max(T.dur,(T.end-now())/1000);updTimer()},
+ tstop:()=>{const was=!!T.end;stopTimer();if(CFG.iosTimer&&was){setTimeout(()=>{location.href='shortcuts://run-shortcut?name='+encodeURIComponent(CFG.scStop||'Stop recupero')},150)}},
  tstart:()=>{const x=curSess();const e=sessExercises(x)[V.i];const r=e&&e.rec&&e.rec[0]?e.rec:[90,90];restStart(r[0],r)},
  iostog:()=>{CFG.iosTimer=!CFG.iosTimer;saveCfg();render();toast(CFG.iosTimer?'Timer di iPhone attivo':'Timer di iPhone disattivato')},
+ iosstoptest:()=>{const n=($('#scstop')&&$('#scstop').value.trim())||'Stop recupero';CFG.scStop=n;saveCfg();location.href='shortcuts://run-shortcut?name='+encodeURIComponent(n)},
  iostest:()=>{const n=($('#scname')&&$('#scname').value.trim())||'Recupero';CFG.scName=n;saveCfg();try{navigator.clipboard&&navigator.clipboard.writeText('10').catch(()=>{})}catch(_){}location.href='shortcuts://run-shortcut?name='+encodeURIComponent(n)+'&input=text&text=10'},
  ririnfo:()=>{const s=DB.schede[curSess().schedaId];openSheet(rirInfoHTML(s)+`<button class="btn pri w" style="margin-top:12px" data-a="closesheet">Ho capito</button>`)},
  finish:()=>{const x=curSess();const list=sessExercises(x);const miss=list.filter(q=>need(q)&&okCount(x.es[q.id])<need(q)).length;if(miss&&!confirm(miss+' esercizi non completati. Terminare comunque?'))return;x.fine=x.fine||now();saveSess(x);const min=Math.round((x.fine-x.start)/60000);toast('Allenamento salvato'+(min>0&&min<300?' - '+min+' min':''));go(V.from||{name:'home'})},
