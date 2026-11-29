@@ -127,7 +127,7 @@ svg.chart{width:100%;height:130px;display:block}
 <div id="toast" class="toast"></div>
 <script>
 'use strict';
-const APP_VER='2.3';
+const APP_VER='2.4';
 const FILE='scheda-palestra.json';
 const K_DB='sp_db_v1',K_CFG='sp_cfg_v1';
 const COLLS=['schede','sessioni','corse','note'];
@@ -207,28 +207,28 @@ const GAIA_T={tid:'gaia-ott26',pid:'gaia',nome:'Gaia - Ottobre 2026',settimane:8
   FX('Squat multipower',[5,8],12,[8,6,6],90,{nt:'Focus gluteo/femorale. Serie di riscaldamento con carico leggero.'}),
   FX('Affondo statico manubri',[1,4],0,[10,10,10],75,{m:1,nt:'Busto inclinato in avanti. 3-4 serie in base a tempo e stanchezza.'}),
   FX('Affondo statico manubri',[5,8],0,[8,8,8,8],75,{m:1,nt:'Busto inclinato in avanti.'}),
-  SS([1,4],60,3,{n:'Shoulder press manubri seduta',tgt:'12',m:1,nt:'Presa neutra, panca a 30°. Fai sapere come risponde la spalla.'},{n:'Ponte monopodalico',tgt:'20',u:'reps',lato:1}),
-  SS([5,8],60,3,{n:'Shoulder press manubri in piedi',tgt:'10-12',m:1,nt:'Presa neutra, 30°.'},{n:'Hip thrust monopodalico',tgt:'20',u:'reps',lato:1}),
-  SS([1,4],60,3,{n:'Skullcrusher',tgt:'10-12',nt:'Discesa a 90°, escursione massima.'},{n:'Band wall sit',tgt:'45',u:'sec',nt:'Isometria.'}),
-  SS([5,8],60,3,{n:'Push down corda',tgt:'12-15'},{n:'Medball wall sit',tgt:MAX45,u:'reps',nt:'Massime ripetizioni in 45 secondi.'})]},
+  SS(null,60,3,{n:'Shoulder press manubri seduta',tgt:'12',m:1,nt:'Presa neutra, panca a 30°. Fai sapere come risponde la spalla.'},{n:'Ponte monopodalico',tgt:'20',u:'reps',lato:1}),
+  SS(null,60,3,{n:'Shoulder press manubri in piedi',tgt:'10-12',m:1,nt:'Presa neutra, 30°.'},{n:'Hip thrust monopodalico',tgt:'20',u:'reps',lato:1}),
+  SS(null,60,3,{n:'Skullcrusher',tgt:'10-12',nt:'Discesa a 90°, escursione massima.'},{n:'Band wall sit',tgt:'45',u:'sec',nt:'Isometria.'}),
+  SS(null,60,3,{n:'Push down corda',tgt:'12-15'},{n:'Medball wall sit',tgt:MAX45,u:'reps',nt:'Massime ripetizioni in 45 secondi.'})]},
  {nome:'Seduta B',es:[
   FX('Spinte manubri panca piana',[1,4],12,[10,8,8],90,{m:1,nt:'Serie di riscaldamento con carico leggero.'}),
   FX('Spinte manubri panca piana',[5,8],12,[8,6,6],90,{m:1,nt:'Serie di riscaldamento con carico leggero.'}),
   FX('Lat machine presa larga',[1,4],12,[10,8,8],90,{nt:'Serie di riscaldamento con carico leggero.'}),
   FX('Lat machine presa larga',[5,8],12,[8,6,6],90,{nt:'Serie di riscaldamento con carico leggero.'}),
-  SS([1,4],60,3,{n:'Croci panca piana',tgt:'10-12',m:1},{n:'Good morning con disco',tgt:'15-20',u:'kg'}),
-  SS([5,8],60,3,{n:'Croci cavi alti',tgt:'10-12'},{n:'Stacco semi-teso manubri',tgt:'15-20',u:'kg',m:1}),
-  SS([1,4],60,3,{n:'Rematore manubrio',tgt:'12',lato:1,m:1},{n:'Ponte ring',tgt:MAX45,u:'reps',nt:'Massime ripetizioni in 45 secondi.'}),
-  SS([5,8],60,3,{n:'Gorilla row',tgt:'8-10',lato:1,m:1,nt:'Appoggio su box, carico più alto rispetto al rematore.'},{n:'Cossack squat alternato',tgt:MAX45,u:'reps',nt:'Massime ripetizioni in 45 secondi.'})]},
+  SS(null,60,3,{n:'Croci panca piana',tgt:'10-12',m:1},{n:'Good morning con disco',tgt:'15-20',u:'kg'}),
+  SS(null,60,3,{n:'Croci cavi alti',tgt:'10-12'},{n:'Stacco semi-teso manubri',tgt:'15-20',u:'kg',m:1}),
+  SS(null,60,3,{n:'Rematore manubrio',tgt:'12',lato:1,m:1},{n:'Ponte ring',tgt:MAX45,u:'reps',nt:'Massime ripetizioni in 45 secondi.'}),
+  SS(null,60,3,{n:'Gorilla row',tgt:'8-10',lato:1,m:1,nt:'Appoggio su box, carico più alto rispetto al rematore.'},{n:'Cossack squat alternato',tgt:MAX45,u:'reps',nt:'Massime ripetizioni in 45 secondi.'})]},
  {nome:'Seduta C',es:[
   FX('Hip thrust bilanciere',[1,4],12,[10,8,8],90,{nt:'Serie di riscaldamento con carico leggero.'}),
   FX('Hip thrust bilanciere',[5,8],12,[8,6,6],90,{nt:'Serie di riscaldamento con carico leggero.'}),
   FX('Step up manubri',[1,4],0,[10,10,10],75,{m:1,lato:1,nt:'Busto inclinato in avanti. 3-4 serie in base a tempo e stanchezza.'}),
   FX('Step up manubri',[5,8],0,[8,8,8,8],75,{m:1,lato:1,nt:'Busto inclinato in avanti.'}),
-  SS([1,4],60,3,{n:'Alzata laterale manubri',tgt:'10-12',m:1},{n:'Monster walk',tgt:'12',u:'reps',lato:1}),
-  SS([5,8],60,3,{n:'Alzata laterale singola su panca inclinata',tgt:'10-12',m:1},{n:'Clamshell con elastico',tgt:'12',u:'reps',lato:1}),
-  SS([1,4],45,3,{n:'Curl manubri con rotazione',tgt:'10-12',m:1},{n:'Leg curl isometrico T-ball',tgt:'45',u:'sec'}),
-  SS([5,8],45,3,{n:'Curl cavo basso con corda',tgt:'12'},{n:'Leg curl orizzontale',tgt:MAX45,u:'kg',nt:'Massime ripetizioni in 45 secondi, se c\'è la macchina.'})]},
+  SS(null,60,3,{n:'Alzata laterale manubri',tgt:'10-12',m:1},{n:'Monster walk',tgt:'12',u:'reps',lato:1}),
+  SS(null,60,3,{n:'Alzata laterale singola su panca inclinata',tgt:'10-12',m:1},{n:'Clamshell con elastico',tgt:'12',u:'reps',lato:1}),
+  SS(null,45,3,{n:'Curl manubri con rotazione',tgt:'10-12',m:1},{n:'Leg curl isometrico T-ball',tgt:'45',u:'sec'}),
+  SS(null,45,3,{n:'Curl cavo basso con corda',tgt:'12'},{n:'Leg curl orizzontale',tgt:MAX45,u:'kg',nt:'Massime ripetizioni in 45 secondi, se c\'è la macchina.'})]},
  {nome:'Seduta D',opt:1,es:[
   SS(null,60,3,{n:'Leg press',tgt:'12'},{n:'Floor press',tgt:'12',u:'kg'}),
   SS(null,60,3,{n:'Pulley presa stretta',tgt:'12'},{n:'Calf isometrico',tgt:'45',u:'sec'}),
@@ -258,6 +258,7 @@ function del(c,id){DB[c][id]={id,del:1,upd:now()};saveDB()}
 const live=c=>Object.values(DB[c]).filter(r=>r&&!r.del);
 const mine=c=>live(c).filter(r=>pidOf(r)===P);
 function seedFor(pid){const prev=P;P=pid;if(!mine('schede').length){const t=TEMPLATES.find(t=>t.pid===pid);if(t){const s=instantiate(t,'seed-'+t.tid);s.attiva=true;s.upd=1;DB.schede[s.id]=s;saveDB(false)}}P=prev}
+function migrate(){let ch=0;for(const s of live('schede')){if(s.tid!=='gaia-ott26')continue;let c=0;for(const g of s.giorni||[])for(const e of g.es||[])if(e.b&&e.w){delete e.w;c=1}if(c){s.upd=now();DB.schede[s.id]=s;ch=1}}if(ch)saveDB();return ch}
 function loadAll(){
  try{DB=JSON.parse(localStorage.getItem(K_DB))}catch(e){DB=null}
  DB=normDB(DB||emptyDB());
@@ -336,7 +337,8 @@ async function sync(){
   const changed=JSON.stringify(DB)!==before;
   localStorage.setItem(K_DB,JSON.stringify(DB));
   CFG.dirty=JSON.stringify(DB)!==ms;
-  if(importHistory())CFG.dirty=true;CFG.lastSync=now();CFG.syncErr=null;saveCfg();
+  if(importHistory())CFG.dirty=true;
+  if(migrate()){CFG.dirty=true;if(!editing())render()}CFG.lastSync=now();CFG.syncErr=null;saveCfg();
   if(changed&&!editing())render();
  }catch(e){CFG.syncErr=e.message;saveCfg()}
  finally{syncing=false;paintSync();if(syncAgain||CFG.dirty){syncAgain=false;if(CFG.dirty&&!CFG.syncErr)scheduleSync(1500)}}
@@ -801,7 +803,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('online',()=>sync());window.addEventListener('offline',paintSync);
 
 const VIEWS={who:vWho,home:vHome,work:vWork,hist:vHist,exd:vExD,corsa:vCorsa,schede:vSchede,edit:vEdit,set:vSet};
-loadAll();importHistory();if(!CFG.dev)V={name:'who'};render();sync();
+loadAll();importHistory();migrate();if(!CFG.dev)V={name:'who'};render();sync();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
