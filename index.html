@@ -127,7 +127,7 @@ svg.chart{width:100%;height:130px;display:block}
 <div id="toast" class="toast"></div>
 <script>
 'use strict';
-const APP_VER='2.4';
+const APP_VER='2.5';
 const FILE='scheda-palestra.json';
 const K_DB='sp_db_v1',K_CFG='sp_cfg_v1';
 const COLLS=['schede','sessioni','corse','note'];
@@ -207,28 +207,28 @@ const GAIA_T={tid:'gaia-ott26',pid:'gaia',nome:'Gaia - Ottobre 2026',settimane:8
   FX('Squat multipower',[5,8],12,[8,6,6],90,{nt:'Focus gluteo/femorale. Serie di riscaldamento con carico leggero.'}),
   FX('Affondo statico manubri',[1,4],0,[10,10,10],75,{m:1,nt:'Busto inclinato in avanti. 3-4 serie in base a tempo e stanchezza.'}),
   FX('Affondo statico manubri',[5,8],0,[8,8,8,8],75,{m:1,nt:'Busto inclinato in avanti.'}),
-  SS(null,60,3,{n:'Shoulder press manubri seduta',tgt:'12',m:1,nt:'Presa neutra, panca a 30°. Fai sapere come risponde la spalla.'},{n:'Ponte monopodalico',tgt:'20',u:'reps',lato:1}),
-  SS(null,60,3,{n:'Shoulder press manubri in piedi',tgt:'10-12',m:1,nt:'Presa neutra, 30°.'},{n:'Hip thrust monopodalico',tgt:'20',u:'reps',lato:1}),
-  SS(null,60,3,{n:'Skullcrusher',tgt:'10-12',nt:'Discesa a 90°, escursione massima.'},{n:'Band wall sit',tgt:'45',u:'sec',nt:'Isometria.'}),
-  SS(null,60,3,{n:'Push down corda',tgt:'12-15'},{n:'Medball wall sit',tgt:MAX45,u:'reps',nt:'Massime ripetizioni in 45 secondi.'})]},
+  SS([1,4],60,3,{n:'Shoulder press manubri seduta',tgt:'12',m:1,nt:'Presa neutra, panca a 30°. Fai sapere come risponde la spalla.'},{n:'Ponte monopodalico',tgt:'20',u:'reps',lato:1}),
+  SS([5,8],60,3,{n:'Shoulder press manubri in piedi',tgt:'10-12',m:1,nt:'Presa neutra, 30°.'},{n:'Hip thrust monopodalico',tgt:'20',u:'reps',lato:1}),
+  SS([1,4],60,3,{n:'Skullcrusher',tgt:'10-12',nt:'Discesa a 90°, escursione massima.'},{n:'Band wall sit',tgt:'45',u:'sec',nt:'Isometria.'}),
+  SS([5,8],60,3,{n:'Push down corda',tgt:'12-15'},{n:'Medball wall sit',tgt:MAX45,u:'reps',nt:'Massime ripetizioni in 45 secondi.'})]},
  {nome:'Seduta B',es:[
   FX('Spinte manubri panca piana',[1,4],12,[10,8,8],90,{m:1,nt:'Serie di riscaldamento con carico leggero.'}),
   FX('Spinte manubri panca piana',[5,8],12,[8,6,6],90,{m:1,nt:'Serie di riscaldamento con carico leggero.'}),
   FX('Lat machine presa larga',[1,4],12,[10,8,8],90,{nt:'Serie di riscaldamento con carico leggero.'}),
   FX('Lat machine presa larga',[5,8],12,[8,6,6],90,{nt:'Serie di riscaldamento con carico leggero.'}),
-  SS(null,60,3,{n:'Croci panca piana',tgt:'10-12',m:1},{n:'Good morning con disco',tgt:'15-20',u:'kg'}),
-  SS(null,60,3,{n:'Croci cavi alti',tgt:'10-12'},{n:'Stacco semi-teso manubri',tgt:'15-20',u:'kg',m:1}),
-  SS(null,60,3,{n:'Rematore manubrio',tgt:'12',lato:1,m:1},{n:'Ponte ring',tgt:MAX45,u:'reps',nt:'Massime ripetizioni in 45 secondi.'}),
-  SS(null,60,3,{n:'Gorilla row',tgt:'8-10',lato:1,m:1,nt:'Appoggio su box, carico più alto rispetto al rematore.'},{n:'Cossack squat alternato',tgt:MAX45,u:'reps',nt:'Massime ripetizioni in 45 secondi.'})]},
+  SS([1,4],60,3,{n:'Croci panca piana',tgt:'10-12',m:1},{n:'Good morning con disco',tgt:'15-20',u:'kg'}),
+  SS([5,8],60,3,{n:'Croci cavi alti',tgt:'10-12'},{n:'Stacco semi-teso manubri',tgt:'15-20',u:'kg',m:1}),
+  SS([1,4],60,3,{n:'Rematore manubrio',tgt:'12',lato:1,m:1},{n:'Ponte ring',tgt:MAX45,u:'reps',nt:'Massime ripetizioni in 45 secondi.'}),
+  SS([5,8],60,3,{n:'Gorilla row',tgt:'8-10',lato:1,m:1,nt:'Appoggio su box, carico più alto rispetto al rematore.'},{n:'Cossack squat alternato',tgt:MAX45,u:'reps',nt:'Massime ripetizioni in 45 secondi.'})]},
  {nome:'Seduta C',es:[
   FX('Hip thrust bilanciere',[1,4],12,[10,8,8],90,{nt:'Serie di riscaldamento con carico leggero.'}),
   FX('Hip thrust bilanciere',[5,8],12,[8,6,6],90,{nt:'Serie di riscaldamento con carico leggero.'}),
   FX('Step up manubri',[1,4],0,[10,10,10],75,{m:1,lato:1,nt:'Busto inclinato in avanti. 3-4 serie in base a tempo e stanchezza.'}),
   FX('Step up manubri',[5,8],0,[8,8,8,8],75,{m:1,lato:1,nt:'Busto inclinato in avanti.'}),
-  SS(null,60,3,{n:'Alzata laterale manubri',tgt:'10-12',m:1},{n:'Monster walk',tgt:'12',u:'reps',lato:1}),
-  SS(null,60,3,{n:'Alzata laterale singola su panca inclinata',tgt:'10-12',m:1},{n:'Clamshell con elastico',tgt:'12',u:'reps',lato:1}),
-  SS(null,45,3,{n:'Curl manubri con rotazione',tgt:'10-12',m:1},{n:'Leg curl isometrico T-ball',tgt:'45',u:'sec'}),
-  SS(null,45,3,{n:'Curl cavo basso con corda',tgt:'12'},{n:'Leg curl orizzontale',tgt:MAX45,u:'kg',nt:'Massime ripetizioni in 45 secondi, se c\'è la macchina.'})]},
+  SS([1,4],60,3,{n:'Alzata laterale manubri',tgt:'10-12',m:1},{n:'Monster walk',tgt:'12',u:'reps',lato:1}),
+  SS([5,8],60,3,{n:'Alzata laterale singola su panca inclinata',tgt:'10-12',m:1},{n:'Clamshell con elastico',tgt:'12',u:'reps',lato:1}),
+  SS([1,4],45,3,{n:'Curl manubri con rotazione',tgt:'10-12',m:1},{n:'Leg curl isometrico T-ball',tgt:'45',u:'sec'}),
+  SS([5,8],45,3,{n:'Curl cavo basso con corda',tgt:'12'},{n:'Leg curl orizzontale',tgt:MAX45,u:'kg',nt:'Massime ripetizioni in 45 secondi, se c\'è la macchina.'})]},
  {nome:'Seduta D',opt:1,es:[
   SS(null,60,3,{n:'Leg press',tgt:'12'},{n:'Floor press',tgt:'12',u:'kg'}),
   SS(null,60,3,{n:'Pulley presa stretta',tgt:'12'},{n:'Calf isometrico',tgt:'45',u:'sec'}),
@@ -258,7 +258,7 @@ function del(c,id){DB[c][id]={id,del:1,upd:now()};saveDB()}
 const live=c=>Object.values(DB[c]).filter(r=>r&&!r.del);
 const mine=c=>live(c).filter(r=>pidOf(r)===P);
 function seedFor(pid){const prev=P;P=pid;if(!mine('schede').length){const t=TEMPLATES.find(t=>t.pid===pid);if(t){const s=instantiate(t,'seed-'+t.tid);s.attiva=true;s.upd=1;DB.schede[s.id]=s;saveDB(false)}}P=prev}
-function migrate(){let ch=0;for(const s of live('schede')){if(s.tid!=='gaia-ott26')continue;let c=0;for(const g of s.giorni||[])for(const e of g.es||[])if(e.b&&e.w){delete e.w;c=1}if(c){s.upd=now();DB.schede[s.id]=s;ch=1}}if(ch)saveDB();return ch}
+function migrate(){let ch=0;for(const s of live('schede')){if(s.tid!=='gaia-ott26')continue;let c=0;(s.giorni||[]).forEach((g,gi)=>{const tg=GAIA_T.giorni[gi];if(!tg)return;for(const e of g.es||[]){if(!e.b||e.w)continue;const t=tg.es.find(x=>x.b&&norm(x.n)===norm(e.n)&&norm(x.b.n)===norm(e.b.n));if(t&&t.w){e.w=t.w.slice();c=1}}});if(c){s.upd=now();DB.schede[s.id]=s;ch=1}}if(ch)saveDB();return ch}
 function loadAll(){
  try{DB=JSON.parse(localStorage.getItem(K_DB))}catch(e){DB=null}
  DB=normDB(DB||emptyDB());
@@ -374,11 +374,11 @@ let AC=null;
 function unlockAudio(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)()}if(AC.state==='suspended')AC.resume()}catch(e){}}
 function beep(){try{unlockAudio();const t0=AC.currentTime;[0,.35,.7].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=i===2?1320:880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.5,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.25);o.start(t0+d);o.stop(t0+d+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,120,300])}catch(e){}}
 function startTimer(sec,rec){unlockAudio();T.end=now()+sec*1000;T.dur=sec;T.done=false;T.rec=rec;clearInterval(T.iv);T.iv=setInterval(updTimer,250);paintTimer()}
-function restStart(sec,rec){startTimer(sec,rec);if(CFG.iosTimer&&sec>0){try{navigator.clipboard&&navigator.clipboard.writeText(String(Math.round(sec))).catch(()=>{})}catch(_){}const u='shortcuts://run-shortcut?name='+encodeURIComponent(CFG.scName||'Recupero')+'&input=text&text='+Math.round(sec);setTimeout(()=>{location.href=u},150)}}
+function restStart(sec,rec){startTimer(sec,rec)}
 function stopTimer(){T.end=0;clearInterval(T.iv);paintTimer()}
 function updTimer(){const el=$('#timer');if(!T.end){return}const left=(T.end-now())/1000;if(left<=0&&!T.done){T.done=true;beep()}if(left<-90){stopTimer();return}if(!el||!el.querySelector('.bar'))return;el.querySelector('.t').textContent=left>0?fmtSec(left):'+'+fmtSec(-left);el.classList.toggle('done',left<=0);el.querySelector('.bar').style.width=(left>0?100*(1-left/T.dur):100)+'%';el.querySelector('.lbl').textContent=left>0?'Recupero in corso':'Recupero finito: vai!'}
 function paintTimer(){const el=$('#timer');if(!el)return;if(V.name!=='work'){el.hidden=true;return}el.hidden=false;
- if(!T.end){let r=null;try{const x=curSess();const e=sessExercises(x)[V.i];r=e&&e.rec}catch(_){}el.classList.remove('done');el.innerHTML=`<svg class="ic" viewBox="0 0 24 24" style="color:var(--acc)"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><div class="sp"><div class="b">Timer recupero</div><div class="xs mut">${r&&r[0]?'Previsto '+fmtRec(r)+' - parte da solo quando spunti una serie':'Parte da solo quando spunti una serie'}${CFG.iosTimer?' - timer di iPhone attivo':''}</div></div><button class="btn sm pri" data-a="tstart">Avvia</button>`;return}
+ if(!T.end){let r=null;try{const x=curSess();const e=sessExercises(x)[V.i];r=e&&e.rec}catch(_){}el.classList.remove('done');el.innerHTML=`<svg class="ic" viewBox="0 0 24 24" style="color:var(--acc)"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><div class="sp"><div class="b">Timer recupero</div><div class="xs mut">${r&&r[0]?'Previsto '+fmtRec(r)+' - parte da solo quando spunti una serie':'Parte da solo quando spunti una serie'}</div></div><button class="btn sm pri" data-a="tstart">Avvia</button>`;return}
  el.innerHTML=`<div class="bar"></div><div><div class="t">0:00</div><div class="xs mut lbl">Recupero</div></div><div class="sp"></div><button class="btn sm" data-a="tadd" data-d="-15">-15"</button><button class="btn sm" data-a="tadd" data-d="15">+15"</button><button class="btn sm" data-a="tstop" aria-label="Ferma timer">${IC.x}</button>`;updTimer()}
 function timerHTML(){return`<div id="timer" class="timer" hidden></div>`}
 
@@ -580,14 +580,6 @@ function vSet(){const on=CFG.token&&CFG.gistId;const s=syncInfo();const act=acti
  <ol class="steps"><li>Da Safari, loggato su GitHub, apri <a href="https://github.com/settings/tokens/new?scopes=gist&description=Scheda%20palestra" target="_blank" rel="noopener" style="color:var(--acc)">questo link</a> (Personal access token classic)</li><li>Expiration: <b>No expiration</b></li><li>Lascia spuntato solo <code>gist</code>, poi <b>Generate token</b></li><li>Copia il codice (inizia con <code>ghp_</code>) e incollalo qui sotto</li><li>Sugli altri dispositivi incolla lo stesso token: conservalo nelle Note o nel portachiavi</li></ol>
  <input id="tok" type="password" autocomplete="off" placeholder="ghp_..."><button class="btn pri w" data-a="conn">Collega</button>`}
  </div>
- <h2>Timer di recupero</h2><div class="card stack"><div class="row"><div class="sp"><div class="b">Usa il timer di iPhone</div><div class="xs mut">Suona anche a telefono bloccato. Richiede un comando rapido, da creare una volta su questo telefono.</div></div><button class="btn sm ${CFG.iosTimer?'okb':''}" data-a="iostog">${CFG.iosTimer?'Attivo':'Spento'}</button></div>
- <p class="sm" style="margin:0">La durata non la imposti tu: a ogni serie l'app manda al comando il recupero previsto dalla scheda per quell'esercizio (es. 150 secondi per 2'30"). Il comando si crea una volta sola:</p>
- <ol class="steps"><li>Apri l'app <b>Comandi</b> e tocca <b>+</b></li><li>Aggiungi l'azione <b>Avvia timer</b></li><li>Tocca il campo del numero e scegli la variabile <b>Input comando rapido</b> (non scrivere nessun numero). Unità: <b>secondi</b></li><li>In alto compare un riquadro "Ricevi... input": alla voce <b>Se non c'è input</b> scegli <b>Ottieni appunti</b></li><li>Chiama il comando <b>Recupero</b> e salva</li><li>Torna qui e tocca <b>Prova</b>: deve partire un timer di <b>10 secondi</b>. Se ti chiede un numero o parte con un'altra durata, scrivilo a Claude</li></ol>
- <div class="row"><input id="scname" value="${esc(CFG.scName||'Recupero')}" aria-label="Nome comando rapido"><button class="btn sm" data-a="iostest">Prova</button></div>
- <p class="sm" style="margin:8px 0 0"><b>Per fermarlo dall'app</b> crea un secondo comando:</p>
- <ol class="steps"><li>In <b>Comandi</b> tocca <b>+</b> e aggiungi l'azione <b>Annulla timer</b></li><li>Chiamalo <b>Stop recupero</b> e salva</li><li>Fai partire il timer con Prova e poi tocca <b>Prova stop</b>: il timer di iPhone deve sparire</li></ol>
- <div class="row"><input id="scstop" value="${esc(CFG.scStop||'Stop recupero')}" aria-label="Nome comando stop"><button class="btn sm" data-a="iosstoptest">Prova stop</button></div>
- <p class="xs mut" style="margin:0">Quando premi ✕ sul timer dell'app parte anche lo stop su iPhone. I tasti -15" e +15" cambiano solo il timer dell'app. Ogni volta Comandi si apre per un attimo: per tornare all'app tocca ◀ in alto a sinistra.</p></div>
  <h2>Esporta</h2><div class="card stack"><p class="sm mut" style="margin:0">PDF con la scheda e i carichi settimana per settimana, più le corse.</p><button class="btn w" data-a="pdf" data-id="${act?act.id:''}">${IC.pdf} PDF scheda attiva</button></div>
  <h2>Backup</h2><div class="card stack"><p class="sm mut" style="margin:0">Copia di sicurezza di tutti i dati in un file.</p><div class="g2"><button class="btn" data-a="bkdown">Scarica backup</button><label class="btn" style="position:relative">Ripristina<input type="file" accept=".json,application/json" id="bkfile" style="position:absolute;inset:0;opacity:0"></label></div></div>
  <p class="xs dim" style="text-align:center;margin-top:20px">Scheda palestra v${APP_VER}</p>`;
@@ -734,12 +726,9 @@ const ACT={
  setprof:d=>{closeSheet();P=d.p;CFG.cur=d.p;saveCfg();seedFor(P);go({name:V.name==='work'?'home':V.name==='exd'||V.name==='edit'||V.name==='corsa'?'home':V.name})},
  setdev:d=>{CFG.dev=d.p;CFG.cur=d.p;saveCfg();closeSheet();toast('Il telefono si aprirà su '+profName(d.p))},
  who:d=>{CFG.dev=d.p;CFG.cur=d.p;CFG.seeded=1;CFG.pristine=true;P=d.p;saveCfg();seedFor(P);importHistory();go({name:'home'})},
- tadd:d=>{if(!T.end)return;if(CFG.iosTimer)toast('Cambiato solo nell\'app: il timer di iPhone resta com\'era');if(T.done){T.end=now();T.done=false}T.end+=(+d.d)*1000;T.dur=Math.max(T.dur,(T.end-now())/1000);updTimer()},
- tstop:()=>{const was=!!T.end;stopTimer();if(CFG.iosTimer&&was){setTimeout(()=>{location.href='shortcuts://run-shortcut?name='+encodeURIComponent(CFG.scStop||'Stop recupero')},150)}},
+ tadd:d=>{if(!T.end)return;if(T.done){T.end=now();T.done=false}T.end+=(+d.d)*1000;T.dur=Math.max(T.dur,(T.end-now())/1000);updTimer()},
+ tstop:()=>stopTimer(),
  tstart:()=>{const x=curSess();const e=sessExercises(x)[V.i];const r=e&&e.rec&&e.rec[0]?e.rec:[90,90];restStart(r[0],r)},
- iostog:()=>{CFG.iosTimer=!CFG.iosTimer;saveCfg();render();toast(CFG.iosTimer?'Timer di iPhone attivo':'Timer di iPhone disattivato')},
- iosstoptest:()=>{const n=($('#scstop')&&$('#scstop').value.trim())||'Stop recupero';CFG.scStop=n;saveCfg();location.href='shortcuts://run-shortcut?name='+encodeURIComponent(n)},
- iostest:()=>{const n=($('#scname')&&$('#scname').value.trim())||'Recupero';CFG.scName=n;saveCfg();try{navigator.clipboard&&navigator.clipboard.writeText('10').catch(()=>{})}catch(_){}location.href='shortcuts://run-shortcut?name='+encodeURIComponent(n)+'&input=text&text=10'},
  ririnfo:()=>{const s=DB.schede[curSess().schedaId];openSheet(rirInfoHTML(s)+`<button class="btn pri w" style="margin-top:12px" data-a="closesheet">Ho capito</button>`)},
  finish:()=>{const x=curSess();const list=sessExercises(x);const miss=list.filter(q=>need(q)&&okCount(x.es[q.id])<need(q)).length;if(miss&&!confirm(miss+' esercizi non completati. Terminare comunque?'))return;x.fine=x.fine||now();saveSess(x);const min=Math.round((x.fine-x.start)/60000);toast('Allenamento salvato'+(min>0&&min<300?' - '+min+' min':''));go(V.from||{name:'home'})},
  wmenu:()=>{const x=curSess();openSheet(`<h3>Allenamento</h3><div class="stack" style="margin-top:10px"><label class="fld"><span>Data</span><input type="date" id="w_d" value="${x.data}"></label><label class="fld"><span>Settimana</span><input inputmode="numeric" id="w_s" value="${x.sett}"></label><button class="btn w" data-a="wmsave">Salva</button>${x.fine?`<button class="btn w" data-a="wreopen">Riapri (segna come non terminato)</button>`:`<button class="btn pri w" data-a="finish">Termina allenamento</button>`}<button class="btn ghost w danger" data-a="wdel">Elimina allenamento</button></div>`)},
